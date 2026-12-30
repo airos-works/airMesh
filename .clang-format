@@ -1,0 +1,8 @@
+BasedOnStyle: WebKit
+ColumnLimit: 100
+UseTab: ForIndentation
+IndentWidth: 4
+TabWidth: 4
+NamespaceIndentation: None
+AllowShortFunctionsOnASingleLine: InlineOnly
+SortIncludes: Never

@@ -1,0 +1,13 @@
+airMesh is an independent MeshCore client. No firmware is included.
+
+The passkey client and pairing session in src/ble/Passkey.cpp and
+src/ble/Pairing.cpp are adapted from LELegacyPairingClient.cpp and
+LEPairingSession.cpp in airos-works/haiku at 8213a2d4460e31c71f7be522702aca7b3fd5b51a.
+Changes include keyboard passkey entry, validating the responder, and
+omitting HID setup. Those portions and src/VectorIcons.h are copyright
+2026 Haiku, Inc. and distributed under the MIT terms in LICENSE.
+
+The symbols in icons/ and their HVIF conversions in src/IconData.h are
+Material Design Icons by Pictogrammers, Apache License 2.0. See
+https://github.com/Templarian/MaterialDesign and assets/Apache-2.0.txt.
+The application icon is original artwork.

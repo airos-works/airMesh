@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" data-kind="app">
+ <defs>
+  <linearGradient id="shadow" gradientUnits="userSpaceOnUse" x1="37" y1="49" x2="60" y2="59">
+   <stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="case" gradientUnits="userSpaceOnUse" x1="14" y1="20" x2="43" y2="58">
+   <stop offset="0" stop-color="#688499"/><stop offset="1" stop-color="#263948"/>
+  </linearGradient>
+  <linearGradient id="screen" gradientUnits="userSpaceOnUse" x1="24" y1="26" x2="39" y2="43">
+   <stop offset="0" stop-color="#caffab"/><stop offset="1" stop-color="#47e3ab"/>
+  </linearGradient>
+ </defs>
+ <path fill="url(#shadow)" d="M12 53L43 45 64 54 41 63Z"/>
+ <g fill="#14222d" stroke="#14222d" stroke-linejoin="round">
+  <path data-sizes="22-" stroke-width="4" d="M12 19L16 17V5L24 6V15L37 17V14L46 15V18L52 19V52L43 58L12 53Z"/>
+  <path data-sizes="0-21" stroke-width="6" d="M12 19L16 17V6H24V15L52 19V52L43 58L12 53Z"/>
+ </g>
+ <path fill="#9fb6c4" d="M12 19L21 14 52 19 43 24Z"/>
+ <path fill="#324656" d="M43 24L52 19V52L43 58Z"/>
+ <path fill="url(#case)" d="M12 19L43 24V58L12 53Z"/>
+ <path fill="#536b80" d="M16 5L23 6V17L16 16Z"/>
+ <g data-sizes="24-">
+  <path fill="#d0e3e8" d="M16 5L19 4 24 5 21 6Z M12 19L43 24V25L12 20Z"/>
+  <path fill="#233646" d="M21 6L24 5V16L21 17Z M36 14L45 15V20L36 19Z"/>
+  <path fill="#698192" d="M36 14L39 13 48 14 45 16Z M46 31L50 28V39L46 42Z"/>
+  <path fill="#112836" d="M14 23L41 27V45L29 43 20 48V42L14 41Z"/>
+  <path fill="url(#screen)" d="M16 25L39 29V43L28 41 22 45V40L16 39Z"/>
+  <path fill="none" stroke="#172836" stroke-width="2.4" d="M17 48L38 51 M17 52L38 55"/>
+  <path fill="#93acb9" d="M32 18L37 19V21L32 20Z"/>
+ </g>
+ <path data-sizes="0-23" fill="#83ffba" d="M15 23L40 27V44L29 42 20 49V41L15 40Z"/>
+</svg>
