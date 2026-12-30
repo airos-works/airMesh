@@ -46,6 +46,7 @@ void Worker::submit(Job job)
 void Worker::load()
 {
 	history.clear();
+	historyChanged = false;
 	lastSend = 0;
 	BFile f(path.c_str(), B_READ_ONLY);
 	BMessage data;
@@ -65,6 +66,8 @@ void Worker::load()
 
 void Worker::store()
 {
+	if (!historyChanged)
+		return;
 	BMessage data;
 	for (const auto& e : history) {
 		BMessage row;
@@ -80,11 +83,14 @@ void Worker::store()
 	if (f.InitCheck() != B_OK || f.SetPermissions(0600) != B_OK || data.Flatten(&f) != B_OK
 	    || rename(tmp.c_str(), path.c_str()) != 0)
 		post({ Event::Failed, "Could not save message history." });
+	else
+		historyChanged = false;
 }
 
 void Worker::record(Entry e)
 {
 	history.push_back(e);
+	historyChanged = true;
 	if (history.size() > 2000)
 		history.pop_front();
 	post({ e.outgoing ? Event::Accepted : Event::Received, "", { }, e });
@@ -93,6 +99,7 @@ void Worker::record(Entry e)
 void Worker::clear(const string& id)
 {
 	submit([=](Session&) {
+		historyChanged = true;
 		history.erase(
 		    std::remove_if(history.begin(), history.end(), [&](auto& e) { return e.id == id; }),
 		    history.end());
@@ -225,6 +232,7 @@ void Worker::run(Endpoint ep)
 						    continue;
 					    i->status = "Delivered in " + std::to_string(ms) + " ms";
 					    i->ack = 0;
+					    historyChanged = true;
 					    post({ Event::Ack, "", { }, *i });
 					    store();
 					    break;

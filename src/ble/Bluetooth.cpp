@@ -117,6 +117,7 @@ std::vector<Endpoint> scan(const Cancel& stop)
 
 struct BLE : Transport {
 	LEEncryptedLink link;
+	RadioLink freshLink;
 	const Cancel& stop;
 	int fd = -1;
 	Gatt gatt;
@@ -160,22 +161,27 @@ struct BLE : Transport {
 		auto address = local->GetBluetoothAddress();
 		if (ep.pin >= 0) {
 			report("Pairing with radio…");
-			auto result = PairRadio(ep.pin, local->ID(), address.b, peer.data(), ep.type, nullptr);
+			auto result = freshLink.PairRadio(
+			    ep.pin, local->ID(), address.b, peer.data(), ep.type, nullptr);
 			if (result.status != B_OK)
 				throw Error(result.detail);
+		} else {
+			report("Opening encrypted link…");
+			if (link.ConnectBonded(local->ID(), address.b, peer.data(), ep.type) != B_OK)
+				throw Error("Cannot reconnect. Wake the radio, close other clients or pair again "
+				            "with a PIN.");
 		}
 		if (stop)
 			throw Error("Disconnected");
-		report("Opening encrypted link…");
-		if (link.ConnectBonded(local->ID(), address.b, peer.data(), ep.type) != B_OK)
-			throw Error(
-			    "Cannot reconnect. Wake the radio, close other clients or pair again with a PIN.");
 		fd = socket(AF_BLUETOOTH, SOCK_SEQPACKET, BLUETOOTH_PROTO_L2CAP);
 		sockaddr_l2cap remote { };
 		remote.l2cap_len = sizeof(remote);
 		remote.l2cap_family = AF_BLUETOOTH;
 		remote.l2cap_psm = B_L2CAP_LE_ATT_CID;
-		link.ConnectionAddress(remote.l2cap_bdaddr.b);
+		if (ep.pin >= 0)
+			memcpy(remote.l2cap_bdaddr.b, peer.data(), 6);
+		else
+			link.ConnectionAddress(remote.l2cap_bdaddr.b);
 		uint16 mtu = B_L2CAP_LE_ATT_MAXIMUM_MTU;
 		timeval timeout { 5, 0 };
 		setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));

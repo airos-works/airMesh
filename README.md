@@ -2,7 +2,9 @@
 
 airMesh is a native [MeshCore](https://github.com/meshcore-dev/MeshCore) companion for air/OS. It uses the same radio session on the desktop, on a tablet and in the compact phone view. A connected radio handles the mesh traffic. You can use Bluetooth LE or USB without internet access.
 
-**Beta 1** has been exercised in air/OS virtual machines with simulated radios. Physical Bluetooth pairing, over-the-air delivery and GPS readings still need field testing.
+**Upgrade from beta 1 before using Bluetooth.** Repeated pairing on older air/OS builds can stop the input server while it watches the Bluetooth bond directory. Beta 2 stages new bonds outside that directory and keeps the encrypted connection open after pairing. If the radio is already listed as paired, choose **Connect** and leave the PIN blank.
+
+Beta 2 still needs field testing with physical radios. The test suite uses a simulated peer, and it checks creation and replacement of pairing records in a temporary directory.
 
 <img src="docs/desktop.png" width="71%" alt="Desktop channel conversation with a simulated radio"> <img src="docs/phone.png" width="25%" alt="Mobile conversation list with the same simulated radio">
 
@@ -35,7 +37,7 @@ The app runs while open. It includes no background service, firmware flasher or 
 
 On air/OS with the matching development headers, including private Bluetooth headers, a C++17 compiler and OpenSSL development files, run `make`. The executable is `build/native/airMesh`.
 
-For Linux cross-builds, set `AIROS_SDK` to the SDK root (default `/data1/airos/sdk`) containing an `env.sh` for each architecture. Beta 1 used SDK revision `8213a2d446`.
+For Linux cross-builds, set `AIROS_SDK` to the SDK root (default `/data1/airos/sdk`) containing an `env.sh` for each architecture. Beta 2 used SDK revision `8213a2d446`.
 
 ```sh
 tools/package.sh x86_64
@@ -43,7 +45,7 @@ tools/package.sh arm64
 tools/native-test.sh x86_64
 ```
 
-Packages go to `artifacts/`. On the corresponding air/OS guest, run the resulting `build/x86_64/Native /system/apps/airMesh` after installation. It checks the Mobile Kit resource and exercises matching and mismatched passkeys with a simulated peer.
+Packages go to `artifacts/`. On the corresponding air/OS guest, run the resulting `build/x86_64/Native /system/apps/airMesh` after installation. It checks the Mobile Kit resource, bond storage permissions, repeated bond replacement and matching and mismatched passkeys with a simulated peer.
 
 Run `make check` on a C++17 host with OpenSSL development files. The tests cover framing, protocol parsing, telemetry, asynchronous responses, validation and GATT discovery. Run `python3 tests/companion.py` for a local test companion on loopback port 5000. Connect to it via TCP, using `10.0.2.2` from QEMU user networking or `127.0.0.1` on the same machine. The fixture supplies fictional conversations and simulated acknowledgements. It never transmits over radio.
 

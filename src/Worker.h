@@ -59,5 +59,6 @@ private:
 	string path;
 	std::deque<Entry> history;
 	uint32_t lastSend = 0;
+	bool historyChanged = false;
 };
 }

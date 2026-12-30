@@ -1126,7 +1126,7 @@ void Window::MessageReceived(BMessage* m)
 		break;
 	case B_ABOUT_REQUESTED:
 		prompt(0, "airMesh",
-		    "MeshCore companion for air/OS\nVersion 0.1.0 beta\n\n"
+		    "MeshCore companion for air/OS\nVersion 0.1.0 beta 2\n\n"
 		    "air/OS contributors · 2026\nBluetooth support based on the Haiku Bluetooth Kit.\n"
 		    "Material Design Icons by Pictogrammers.\n\ngithub.com/airos-works/airMesh");
 		return;

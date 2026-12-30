@@ -17,7 +17,7 @@ ln -s ../../../../apps/airMesh "$stage/data/deskbar/menu/Applications/airMesh"
 (cd "$stage" && "$TOOLS/mimeset" --all -f --mimedb data/mime_db --mimedb "$MIMEDB" apps/airMesh)
 cat > "$stage/.PackageInfo" <<INFO
 name airmesh
-version 0.1.0-1
+version 0.1.0-2
 architecture $arch
 summary "MeshCore companion for air/OS"
 description "Chat over a MeshCore radio via Bluetooth LE, USB serial or TCP."
@@ -42,4 +42,4 @@ while IFS= read -r -d '' entry; do
 		find "$dir" -mindepth 1 ! -newer "$out/start" -delete
 	fi
 done < <(find "$stage" -print0)
-"$TOOLS/package/package" create -q -C "$stage" "artifacts/airmesh-0.1.0-1-$arch.hpkg"
+"$TOOLS/package/package" create -q -C "$stage" "artifacts/airmesh-0.1.0-2-$arch.hpkg"

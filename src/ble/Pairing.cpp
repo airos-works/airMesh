@@ -8,6 +8,7 @@
 #include <LEBondStore.h>
 #include <LEAttributeClient.h>
 #include "Pairing.h"
+#include "Bond.h"
 #include <LELegacyPairingCrypto.h>
 #include <LELegacyPairingClient.h>
 #include <LELog.h>
@@ -306,14 +307,38 @@ OpenSMPChannel(const uint8 peerAddress[6], int& smpSocket)
 }
 
 
+static void
+CloseRadio(PairingListener* listener, int32 hciID, bool connected)
+{
+	if (connected && !listener->Disconnected(NULL)) {
+		BMessenger server(BLUETOOTH_SIGNATURE);
+		BMessenger target(listener);
+		ControlLink(server, BT_MSG_LE_DISCONNECT, hciID, &target);
+		LinkEvent ignored;
+		listener->WaitFor(BT_MSG_LE_DISCONNECTED, ignored, 3000000);
+	}
+	if (listener->Lock())
+		listener->Quit();
+}
+
+
+RadioLink::~RadioLink()
+{
+	if (fListener != nullptr)
+		CloseRadio(fListener, fHciID, true);
+}
+
+
 LEPairingResult
-PairRadio(uint32 pin, int32 hciID, const uint8 localAddress[6],
+RadioLink::PairRadio(uint32 pin, int32 hciID, const uint8 localAddress[6],
 	const uint8 peerAddress[6], uint8 peerAddressType,
 	const BMessenger* progress)
 {
-	LEPairingResult result = { B_BAD_VALUE, LE_PAIRING_CONNECT, false, false,
-		false, false, B_NO_INIT, "" };
-	if (pin > 999999 || hciID < 0 || localAddress == NULL || peerAddress == NULL
+	LEPairingResult result = {};
+	result.status = B_BAD_VALUE;
+	result.stage = LE_PAIRING_CONNECT;
+	result.hidStatus = B_NO_INIT;
+	if (fListener || pin > 999999 || hciID < 0 || localAddress == NULL || peerAddress == NULL
 		|| peerAddressType > 1) {
 		SetDetail(result, "Invalid pairing request.");
 		return result;
@@ -445,7 +470,7 @@ PairRadio(uint32 pin, int32 hciID, const uint8 localAddress[6],
 		goto done;
 	} else {
 		SetStage(result, LE_PAIRING_SAVE, progress, "Saving the bond");
-		result.status = SaveLEBond(directory, localAddress, 0, peerAddress,
+		result.status = SaveRadioBond(directory, localAddress, peerAddress,
 			peerAddressType, bond);
 		if (result.status != B_OK) {
 			SetDetail(result, "Could not save the bond: %s.",
@@ -465,16 +490,13 @@ done:
 		SetStage(result, LE_PAIRING_CLEANUP, progress);
 		if (smpSocket >= 0)
 			close(smpSocket);
-		if (connected && !listener->Disconnected(NULL)) {
-			ControlLink(server, BT_MSG_LE_DISCONNECT, hciID,
-				&listenerMessenger);
-			// Wait for disconnect so the encrypted link can
-			// take over without a busy link.
-			LinkEvent ignored;
-			listener->WaitFor(BT_MSG_LE_DISCONNECTED, ignored, 3000000);
-		}
-		if (listener->Lock())
-			listener->Quit();
+		if (result.status == B_OK) {
+			// Keep the authenticated link for GATT. Disconnecting now can
+			// race the peripheral while it commits its own bond to flash.
+			fListener = listener;
+			fHciID = hciID;
+		} else
+			CloseRadio(listener, hciID, connected);
 		result.stage = outcomeStage;
 		ClearSecret(shortTermKey, sizeof(shortTermKey));
 		if (result.status != B_OK && result.detail[0] == '\0')
